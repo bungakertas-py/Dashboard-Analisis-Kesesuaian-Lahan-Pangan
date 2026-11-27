@@ -7844,11 +7844,16 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     {k:"S2",label:"Cukup sesuai (S2)",ic:"task_alt"},
     {k:"S3",label:"Marginal (S3)",ic:"adjust"},
     {k:"N",label:"Tidak sesuai (N)",ic:"block"},
-    {k:"fungsi",label:"Fungsi kawasan",ic:"forest"}];
+    {k:"fungsi",label:"Fungsi kawasan",ic:"forest"},
+    {k:"kombinasi",label:"Kombinasi komoditas",ic:"category"}];
   var KPARAM="sesuai";
+  var KKCOLS=["KKO","KTB","KKA","KKB","KLD","KVL","KUK"];
+  var KOMBICOL=["rgba(0,0,0,0)","#f2d35e","#dace5a","#aecb5c","#7cc057","#4faa4e","#2d8b40","#1b6b2e"]; // 0..7 komoditas sesuai
+  function countKom(p){ var n=0; for(var i=0;i<7;i++){ var v=p[KKCOLS[i]]; if(v==="S1"||v==="S2"||v==="S3") n++; } return n; }
   function colorOf(p){
     if(KPARAM==="sesuai"){var a=p.ANALISIS_KOMODITAS; return (!a||a==="Tidak Sesuai")?"#d79a3c":"#2e7d32";}
     if(KPARAM==="fungsi"){return FUNGSI[p.FUNGSIKWS]||NEUTRAL;}
+    if(KPARAM==="kombinasi"){return KOMBICOL[countKom(p)];}
     // S1/S2/S3: warnai per komoditas pertama (urutan prioritas) yang kelasnya == KPARAM
     for(var i=0;i<KOMORDER.length;i++){ if(KOMON[KOMORDER[i]] && p[KOMKOL[KOMORDER[i]]]===KPARAM) return KOMCOL[KOMORDER[i]]; }
     return "rgba(0,0,0,0)";  // tak cocok / semua dimatikan → transparan, basemap tampak
@@ -7857,6 +7862,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   function classesFor(){
     if(KPARAM==="sesuai")return [["#2e7d32","Berpotensi"],["#d79a3c","Tidak sesuai"]];
     if(KPARAM==="fungsi")return Object.keys(FUNGSI).slice(0,6).map(function(k){return [FUNGSI[k],k.replace("Hutan ","H. ").replace("Produksi","Prod.")];});
+    if(KPARAM==="kombinasi"){var a=[];for(var q=1;q<=7;q++)a.push([KOMBICOL[q],String(q)]);return a;}
     return KOMORDER.map(function(c){return [KOMCOL[c],c];});
   }
   function hexRgba(h,a){var c=h.replace("#","");return "rgba("+parseInt(c.substr(0,2),16)+","+parseInt(c.substr(2,2),16)+","+parseInt(c.substr(4,2),16)+","+a+")";}
@@ -7864,7 +7870,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     var head=document.getElementById("legend-head"), cells=document.getElementById("legend-cells");
     var alas=document.getElementById("legend-alas"); if(alas) alas.hidden=true;
     var isKom=(KPARAM==="S1"||KPARAM==="S2"||KPARAM==="S3"||KPARAM==="N");
-    if(head) head.textContent = KPARAM==="sesuai"?"KESESUAIAN":(KPARAM==="fungsi"?"FUNGSI":"KOMODITAS");
+    if(head) head.textContent = KPARAM==="sesuai"?"KESESUAIAN":(KPARAM==="fungsi"?"FUNGSI":(KPARAM==="kombinasi"?"JML KOMODITAS":"KOMODITAS"));
     if(!cells) return;
     var html = classesFor().map(function(c){
       var off=isKom && !KOMON[c[1]];
@@ -7945,7 +7951,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   /* ---- data insight + render chart minimalis ---- */
   var INSIGHT=null, KECDATA=null, SEP="\u001f";
   var KCOL=["#8a5a3b","#c2c84a","#a23b2e","#4b3326","#5b7a34","#c9b458","#d6a96a"]; // urut kom_nama
-  var CLSCOL=["#2fd27a","#86c98f","#cdd98f","rgba(255,255,255,.22)"];               // S1 S2 S3 Tidak
+  var CLSCOL=["#1f7a34","#6cc24a","#e7c13b","rgba(255,255,255,.22)"];               // S1 hijau tua, S2 hijau muda, S3 kuning, Tidak
   function pretty(s){ return (s||"").replace(/([a-z])([A-Z])/g,"$1 $2"); }
   function fmt(v){ return (v||0).toLocaleString("id-ID"); }
   function ha(v){ return fmt(v)+" ha"; }
@@ -7995,7 +8001,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
       var clsN=["S1","S2","S3","Tidak"];
       var pie='<div class="slot s-pie"><div class="slot-k">Kelas kesesuaian</div><div class="ins-c">'
         +ring(m.cls,CLSCOL,0)+legend(clsN.map(function(nm,i){return [nm,CLSCOL[i],kha(m.cls[i])];}))+'</div></div>';
-      var donut='<div class="slot s-donut"><div class="slot-k">Pangsa komoditas sesuai</div><div class="ins-c">'
+      var donut='<div class="slot s-donut"><div class="slot-k">Kesesuaian Komoditas</div><div class="ins-c">'
         +ring(ses,KCOL,0.58)+legend(KN.map(function(nm,i){return [nm,KCOL[i],kha(ses[i])];}))+'</div></div>';
       var maxses=Math.max.apply(null,ses.concat([1]));
       var order=KN.map(function(nm,i){return i;}).sort(function(a,b){return ses[b]-ses[a];});
