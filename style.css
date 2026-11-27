@@ -4599,7 +4599,7 @@ body { font-weight: 200; }
   display:flex;flex-direction:column;gap:16px;padding:70px 32px 24px;
   background:linear-gradient(90deg,rgba(9,14,20,.18),rgba(9,14,20,.55) 26%,rgba(9,14,20,.68));
   backdrop-filter:blur(24px) saturate(1.15);-webkit-backdrop-filter:blur(24px) saturate(1.15);
-  color:#eef3f7;transform:translateX(101%);opacity:0;pointer-events:none;
+  color:#eef3f7;overflow:hidden;transform:translateX(101%);opacity:0;pointer-events:none;
   transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .4s ease}
 #insight.open{transform:translateX(0);opacity:1;pointer-events:auto}
 #insight .ins-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex:0 0 auto}
@@ -4609,26 +4609,18 @@ body { font-weight: 200; }
   width:40px;height:40px;border-radius:999px;display:grid;place-items:center;transition:background .2s;flex:0 0 auto}
 #insight .ins-close:hover{background:rgba(255,255,255,.22)}
 #insight .ins-close .material-symbols-outlined{font-size:22px}
-#insight .bento{flex:1 1 auto;min-height:0;overflow:auto;display:grid;gap:0;
-  grid-template-columns:repeat(6,1fr);
-  grid-template-rows:auto minmax(280px,auto) minmax(140px,auto) minmax(128px,auto);
-  grid-template-areas:
-    "kpi kpi kpi kpi kpi kpi"
-    "pie pie don don rnk rnk"
-    "bar bar bar bar bar bar"
-    "fun fun fun fun fun fun"}
+#insight .bento{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+#insight .bento>.slot,#insight .bento>.irow{flex:0 0 auto}   /* jangan menyusut → bento yang scroll, bukan konten meluber */
+#insight .irow{display:flex;align-items:stretch}
+#insight .irow>.slot{flex:1 1 0;min-width:0}
+#insight .irow>.s-donut{border-left:1px solid rgba(255,255,255,.1)}
 #insight .slot{background:none;border:0;border-radius:0;min-height:0;
-  border-top:1px solid rgba(255,255,255,.13);border-left:1px solid rgba(255,255,255,.09);
-  padding:15px 20px 14px;display:flex;flex-direction:column;gap:8px}
+  border-top:1px solid rgba(255,255,255,.13);
+  padding:16px 22px 16px;display:flex;flex-direction:column;gap:10px}
 #insight .slot .slot-k{font:600 11px/1.2 inherit;color:rgba(238,243,247,.55);text-transform:uppercase;letter-spacing:.1em}
 #insight .slot .slot-ph{flex:1;display:grid;place-items:center;text-align:center;
   color:rgba(238,243,247,.3);font:500 12px/1.3 inherit}
-#insight .s-kpi{grid-area:kpi}
-#insight .s-pie{grid-area:pie}
-#insight .s-donut{grid-area:don}
-#insight .s-rank{grid-area:rnk}
-#insight .s-bar{grid-area:bar}
-#insight .s-fun{grid-area:fun;border-left:0}
+#insight .s-kpi{border-top:0}
 @media (max-width:900px){ #insight{width:88vw} }
 
 /* ====== Isi insight: chart minimalis ====== */
@@ -4657,7 +4649,7 @@ body { font-weight: 200; }
 #insight .rk-b{flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
 #insight .rk-b i{display:block;height:100%;background:rgba(120,200,140,.65);border-radius:4px}
 #insight .rk-v{flex:0 0 auto;color:#fff;font-variant-numeric:tabular-nums}
-#insight .slot.s-bar,#insight .slot.s-rank{overflow:auto}
+#insight .slot{overflow:visible}
 /* shapeless: buang garis tepi terluar, sisakan pembatas internal */
 #insight .s-kpi{border-top:0;border-left:0;padding-top:4px}
 #insight .s-pie,#insight .s-bar{border-left:0}

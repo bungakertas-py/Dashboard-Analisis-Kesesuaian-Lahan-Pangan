@@ -7843,10 +7843,10 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   // [warna, label, outline?] — Konservasi Laut (garis ungu) & APL (garis hitam) fill-nya kosong
   var FUNGSI_LEGEND=[["#e000d0","Kawasan Konservasi",0],["#c13ad6","Kawasan Konservasi Laut",1],["#0a8a1e","Hutan Lindung",0],
     ["#ffe100","Hutan Produksi Tetap",0],["#9be84f","Hutan Produksi Terbatas",0],["#ffb3d1","HP dapat Dikonversi",0],
-    ["#111111","Area Penggunaan Lain",1],["#1dd3e0","Tubuh Air",0]];
+    ["#ffffff","Area Penggunaan Lain",1],["#1dd3e0","Tubuh Air",0]];
   function fungsiShort(s){return (s||"").replace("Hutan Produksi yang dapat di Konversi","HP Dikonversi").replace("Hutan Produksi Terbatas","HP Terbatas").replace("Hutan Produksi Tetap","HP Tetap").replace("Areal Penggunaan Lain","Penggunaan Lain").replace("Cagar Alam (Perairan)","Konservasi Laut");}
-  function strokeOf(p){ if(KPARAM!=="fungsi") return "rgba(0,0,0,0)"; var v=p.FUNGSIKWS; if(v===FUNGSI_APL) return "#000000"; if(v===FUNGSI_LAUT) return "#c13ad6"; return "rgba(0,0,0,0)"; }
-  function strokeW(p){ if(KPARAM!=="fungsi") return 0; var v=p.FUNGSIKWS; return (v===FUNGSI_APL||v===FUNGSI_LAUT)?1.4:0; }
+  function strokeOf(p){ if(KPARAM!=="fungsi") return "rgba(0,0,0,0)"; var v=p.FUNGSIKWS; if(v===FUNGSI_APL) return "#ffffff"; if(v===FUNGSI_LAUT) return "#c13ad6"; return "rgba(0,0,0,0)"; }
+  function strokeW(p){ if(KPARAM!=="fungsi") return 0; var v=p.FUNGSIKWS; return (v===FUNGSI_APL||v===FUNGSI_LAUT)?1.5:0; }
   var NEUTRAL="#b9bfc4";
   var KOMCOL={"Kopi Robusta":"#fc3a52","Kopi Arabika":"#ff5b8a",Kakao:"#f58a2b",Tebu:"#ffc013","Ubi Kayu":"#b9ec5e",Lada:"#3f9e52",Vanili:"#15cde0"};
   var KOMORDER=["Kopi Robusta","Kopi Arabika","Kakao","Tebu","Ubi Kayu","Lada","Vanili"];
@@ -8034,7 +8034,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
       var fnb=m.fnb||[], mfb=fnb.length?fnb[0][1]:1;
       var fun='<div class="slot s-fun"><div class="slot-k">Kesesuaian di kawasan hutan</div><div class="rk">'
         +(fnb.length?fnb.map(function(f){var c=FUNGSI[f[0]]||"#c13ad6";return '<div class="rk-row"><span class="rk-n" style="width:148px">'+fungsiShort(f[0])+'</span><div class="rk-b"><i style="width:'+(f[1]/mfb*100)+'%;background:'+c+'"></i></div><b class="rk-v">'+fmt(f[1])+'</b></div>';}).join(""):'<div class="slot-ph">tidak ada</div>')+'</div></div>';
-      bento.innerHTML=kpi+pie+donut+bar+rk+fun;
+      bento.innerHTML=kpi+'<div class="irow">'+pie+donut+'</div>'+rk+bar+fun;
       if(window.gsap) gsap.from(bento.querySelectorAll(".slot"),{duration:.5,opacity:0,y:14,stagger:0.06,ease:"power2.out",clearProps:"all"});
     }
     if(lv==="kecamatan"&&!KECDATA){
