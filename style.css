@@ -4611,11 +4611,12 @@ body { font-weight: 200; }
 #insight .ins-close .material-symbols-outlined{font-size:22px}
 #insight .bento{flex:1 1 auto;min-height:0;overflow:auto;display:grid;gap:0;
   grid-template-columns:repeat(6,1fr);
-  grid-template-rows:auto minmax(280px,auto) minmax(140px,auto);
+  grid-template-rows:auto minmax(280px,auto) minmax(140px,auto) minmax(128px,auto);
   grid-template-areas:
     "kpi kpi kpi kpi kpi kpi"
     "pie pie don don rnk rnk"
-    "bar bar bar bar bar bar"}
+    "bar bar bar bar bar bar"
+    "fun fun fun fun fun fun"}
 #insight .slot{background:none;border:0;border-radius:0;min-height:0;
   border-top:1px solid rgba(255,255,255,.13);border-left:1px solid rgba(255,255,255,.09);
   padding:15px 20px 14px;display:flex;flex-direction:column;gap:8px}
@@ -4627,6 +4628,7 @@ body { font-weight: 200; }
 #insight .s-donut{grid-area:don}
 #insight .s-rank{grid-area:rnk}
 #insight .s-bar{grid-area:bar}
+#insight .s-fun{grid-area:fun;border-left:0}
 @media (max-width:900px){ #insight{width:88vw} }
 
 /* ====== Isi insight: chart minimalis ====== */
