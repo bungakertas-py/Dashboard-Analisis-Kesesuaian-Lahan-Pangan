@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Dashboard Analisis Kesesuaian Lahan Pangan</title>
+  <meta name="description" content="Peta interaktif kesesuaian lahan pangan di kawasan hutan Indonesia per komoditas dan wilayah. Kementerian Kehutanan." />
+  <link rel="icon" type="image/png" href="img/logo-kemenhut.png" />
+  <meta name="theme-color" content="#0d2a43" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kesesuaian Lahan Pangan" />
+  <link rel="apple-touch-icon" href="img/logo-kemenhut.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kesesuaian Lahan Pangan" />
+  <meta property="og:title" content="Dashboard Analisis Kesesuaian Lahan Pangan" />
+  <meta property="og:description" content="Peta interaktif kesesuaian lahan pangan di kawasan hutan Indonesia per komoditas dan wilayah." />
+  <meta property="og:image" content="img/logo-kemenhut.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Dashboard Analisis Kesesuaian Lahan Pangan" />
+  <meta name="twitter:description" content="Peta interaktif kesesuaian lahan pangan di kawasan hutan Indonesia per komoditas dan wilayah." />
+  <meta name="twitter:image" content="img/logo-kemenhut.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Geologica, satu keluarga untuk seluruh app. Archivo Black, Space Grotesk,
+       dan JetBrains Mono DIBUANG 8 Sep 2026 bersama gaya neubrutalism-nya. -->
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+  <!-- Ajakan main Adu Cuaca. Satu berkas gaya dan satu berkas
+       skrip, dipakai bersama semua halaman. Markahnya ditanam
+       sendiri oleh ajak.js, jangan ditulis tangan di sini. -->
+  <link rel="stylesheet" href="ajak.css" />
+  <script src="ajak.js" defer></script>
+</head>
+<body>
+  <div id="stage">
+    <div id="map"></div>
+
+    <!-- Overlay UI (pointer-events none; panel di-enable) -->
+    <div id="ui">
+      <!-- ============ TOP ============ -->
+      <div class="ui-top">
+        <!-- ============ IDENTITAS, POJOK KIRI ATAS ============
+             DIKELUARKAN dari kartu Parameter 9 Sep 2026 atas permintaan user.
+             Tidak ada kotak, tidak ada bingkai, tidak ada bayangan. Yang
+             menaunginya cuma scrim di bawahnya.
+
+             Scrim itu bidang selebar header yang MENGGELAPKAN apa pun di
+             belakangnya lewat backdrop-filter, lalu dipudarkan ke bawah pakai
+             mask. Jadi dia mengikuti latar, bukan menimpanya dengan satu
+             warna mati. Peta bisa biru laut, bisa hijau daratan, bisa putih
+             awan, dan tulisan putih di atasnya tetap terbaca di ketiganya.
+             Sengaja pointer-events none, dia cuma naungan. -->
+        <div class="scrim" aria-hidden="true"></div>
+        <!-- Kembaran scrim header, cuma dibalik ke atas. Menaungi jam berlaku,
+             kotak slider, dan legenda yang sekarang berdiri langsung di atas
+             peta tanpa bidang putih di bawahnya. -->
+        <div class="scrim scrim--bawah" aria-hidden="true"></div>
+        <!-- ============ STATUS DATA ============
+             Badge "Last update" dan "Akurasi" DIPINDAH dari bilah bawah ke
+             sini 9 Sep 2026, diminta user. Tempatnya di ruang kosong antara
+             identitas dan kartu Parameter.
+             Tanpa isian, cuma garis, sebab dua duanya cuma keterangan, bukan
+             tombol, dan bidang pekat di sini akan menyaingi identitas tepat
+             di atasnya.
+             CATATAN, app.js punya placeFreshBadge() yang MEMINDAHKAN badge ini
+             sendiri tiap layar berubah ukuran. Tujuan desktopnya sudah diubah
+             ke ".status", kalau tidak dia akan ditarik balik ke bilah bawah. -->
+        <div class="status">
+          <div id="data-fresh" class="fresh-badge" title="Waktu inisiasi model GFS terakhir">
+            <span class="material-symbols-outlined fresh-ico">error</span>
+            <span class="mono" id="fresh-text"></span>
+            <!-- Asal data + tanda segar. Dot HIJAU berarti datanya dimasak hari
+                 ini, MERAH berarti belum ada kiriman baru hari ini. Labelnya
+                 menyebut asalnya: "cirrus" itu server ITERA lewat hostingan ini
+                 sendiri, "GitAction" berarti kiriman cirrus sudah lebih dari 24
+                 jam tidak masuk sehingga situs memakai cadangan yang dimasak
+                 GitHub Actions. Dot KUNING menandai keadaan cadangan itu. -->
+            <span class="fresh-src" id="fresh-src">
+              <i class="fresh-dot" aria-hidden="true"></i>
+              <span id="fresh-src-text">cirrus</span>
+            </span>
+            <span class="material-symbols-outlined fresh-chev">chevron_right</span>
+          </div>
+          <!-- Parameter yang sedang tampil. Dipindah ke sini 19 Oktober 2026
+               atas permintaan pemilik, dulu namanya menempel di kepala legenda
+               tepat di atas bilah warna. Gayanya sengaja sama persis dengan
+               badge Last update di atasnya, dan dia IKUT BERPINDAH bersama
+               badge itu waktu layar menyempit, lihat penempat badge di app.js. -->
+          <div id="par-badge" class="fresh-badge par-badge" hidden>
+            <span class="material-symbols-outlined fresh-ico" id="par-badge-ico">tune</span>
+            <span id="par-badge-text"></span>
+          </div>
+        </div>
+
+        <div class="ident">
+          <div class="brand-row">
+            <div class="panel brand">
+              <!-- Lambang ITERA di pojok kiri atas, diminta user. Pola dan
+                   urutannya sama persis dengan bilah judul landing, ITERA di
+                   kiri lalu garis rambut lalu Envirocircle. -->
+              <img class="itera-logo" src="img/logo-itera.png" width="217" height="263" alt="" style="display:none" />
+              <span class="itera-pisah" aria-hidden="true" style="display:none"></span>
+              <img class="brand-logo" src="img/logo-kemenhut.png" width="40" height="46" alt="Logo Kementerian Kehutanan" />
+              <div class="brand-text">
+                <strong>Kesesuaian Lahan Pangan</strong>
+                <span>Kementerian Kehutanan</span>
+              </div>
+              <!-- Dulu tombol tanda seru yang membuka kartu Tentang. Diminta user jadi
+                   rumah yang memulangkan ke landing. Sengaja <a>, bukan <button>,
+                   supaya bisa dibuka di tab baru dan alamatnya kelihatan di bilah
+                   status. "../" benar di dua tempat sekaligus, di GitHub Pages
+                   /envirocircle/atmosight/ dan nanti di envirocircle.info/atmosight/.
+                   AKIBATNYA bagian #about jadi tidak punya pintu masuk lagi. -->
+            </div>
+          </div>
+
+          <!-- Wadah catatan siklon + ITCZ. Keduanya mengalir dalam kolom flex agar
+               saat satu banner memuai (dropdown), yang lain terdorong turun.
+               Desktop: absolute (mengambang tengah-atas). HP: mengalir di bawah brand. -->
+        </div>
+
+        <!-- Banner siklon dan ITCZ. DIPINDAH keluar dari kolom kiri 8 Sep 2026,
+             sebab kolom itu sekarang tinggal di dalam kartu Parameter yang bisa
+             tertutup, sedangkan banner ini harus tetap terlihat. -->
+
+        <!-- kiri: layer + model -->
+        <!-- ============ KARTU TEPI KIRI, PARAMETER ============
+             Pola "Stock Information" dari raja.co.id. Tulang punggung tipis
+             menempel di tepi layar, labelnya diputar 90 derajat, badannya
+             melebar keluar waktu ditekan. Peta tetap penuh, tidak ada panel
+             yang menahan ruang waktu tertutup.
+             Kartu identitas Atmosight IKUT DI DALAM sini, diminta user, jadi
+             tepi kiri layar benar benar bersih. -->
+        <!-- Rel kiri. Dua kartu bertumpuk tegak dengan jarak di antaranya. -->
+        <div class="rel rel--kiri">
+        <aside class="sisi sisi--kiri" id="sisi-param">
+          <button type="button" class="sisi-spine" id="spine-param"
+                  aria-controls="sisi-param" aria-expanded="false">
+            <span class="material-symbols-outlined sisi-ico">tune</span>
+            <span class="sisi-lbl">Parameter</span>
+          </button>
+          <div class="sisi-body">
+        <div class="col">
+          <!-- brand + panah pindah ke Smokewatch (kontainer saudara, geser ke kanan) -->
+          <div class="layer-bar">
+            <!-- HP: kepala dropdown "Parameter" (desktop disembunyikan) -->
+            <button id="param-toggle" class="param-toggle" aria-label="Parameter cuaca">
+              <span class="material-symbols-outlined param-ico">tune</span>
+              <span class="param-lbl">Parameter</span>
+              <span class="material-symbols-outlined param-caret">expand_more</span>
+            </button>
+            <div class="panel layers">
+              <button class="layer-btn active" data-layer="wind_surface" data-tip="Angin">
+                <span class="material-symbols-outlined">air</span> <span class="lb-txt">Angin</span>
+              </button>
+              <button class="layer-btn" data-layer="rain_surface" data-tip="Hujan"><span class="material-symbols-outlined">rainy</span> <span class="lb-txt">Hujan</span></button>
+              <button class="layer-btn" data-layer="rain_accum_surface" data-tip="Akum. Hujan 24J"><span class="material-symbols-outlined">water_drop</span> <span class="lb-txt">Akum. Hujan 24J</span></button>
+              <button class="layer-btn" data-layer="temp_surface" data-tip="Suhu"><span class="material-symbols-outlined">thermostat</span> <span class="lb-txt">Suhu</span></button>
+              <button class="layer-btn" data-layer="humidity_surface" data-tip="Kelembapan"><span class="material-symbols-outlined">humidity_percentage</span> <span class="lb-txt">Kelembapan</span></button>
+              <button class="layer-btn" data-layer="cloud_surface" data-tip="Awan"><span class="material-symbols-outlined">cloud</span> <span class="lb-txt">Tutupan Awan</span></button>
+              <button class="layer-btn" data-layer="pressure_surface" data-tip="Tekanan"><span class="material-symbols-outlined">speed</span> <span class="lb-txt">Tekanan</span></button>
+              <button class="layer-btn" data-layer="storm_potential" data-tip="Convective Available Potential Energy, bahan bakar badai"><span class="material-symbols-outlined">thunderstorm</span> <span class="lb-txt">CAPE</span></button>
+              <button class="layer-btn" data-layer="cin_surface" data-tip="Convective Inhibition, penahan naiknya udara"><span class="material-symbols-outlined">shield</span> <span class="lb-txt">CIN</span></button>
+              <!-- PENGAMATAN, bukan ramalan. Satu satunya tombol di baris ini
+                   yang isinya keadaan yang sedang terjadi, bukan prakiraan,
+                   jadi garis waktunya mundur ke belakang bukan maju. -->
+              <button class="layer-btn" data-layer="citra_tampak" data-khusus="hima" data-tip="Citra warna asli Himawari, kanal tampak 0,47, 0,51, 0,64, dan 0,86 mikrometer. Ini satu satunya layer yang memperlihatkan ASAP, sebab asap memang cuma terlihat di cahaya tampak. SIANG SAJA, malamnya kosong"><span class="material-symbols-outlined">photo_camera</span> <span class="lb-txt">True Color RGB</span></button>
+              <button class="layer-btn" data-layer="cloudtop_temp" data-khusus="hima" data-tip="Brightness temperature kanal 13 Himawari, 10,4 mikrometer. Yang hangat sengaja bening, jadi yang berwarna di layar memang puncak awan. Pengamatan, bukan ramalan"><span class="material-symbols-outlined">satellite_alt</span> <span class="lb-txt">Brightness Temperature</span></button>
+            </div>
+            <!-- Buka-tutup panel kiri (Parameter + Model). Menempel di sisi kontainer
+                 Parameter, sejajar tengahnya. Desktop saja; di HP sudah ada dropdown. -->
+            <button id="panel-toggle" class="panel-toggle" aria-label="Sembunyikan panel" title="Sembunyikan panel">
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+          </div>
+
+          <!-- HP-only: pemilih LEVEL, di bawah Parameter, mekanisme buka-tutup sama.
+               Desktop pakai dropdown LEVEL di panel .selects; kontainer ini display:none. -->
+        </div>
+
+          </div>
+        </aside>
+
+        <!-- Kartu MODEL, terpisah dari Parameter atas permintaan user.
+             Tombolnya sendiri, dan letaknya PERSIS DI BAWAH kartu Parameter.
+             Karena dua duanya duduk di satu rel berkolom, waktu Parameter
+             dibuka tinggi kartunya bertambah dan tombol Model ikut turun
+             sendiri, tidak pernah tertimpa. -->
+        <aside class="sisi sisi--kiri" id="sisi-model">
+          <button type="button" class="sisi-spine" id="spine-model"
+                  aria-controls="sisi-model" aria-expanded="false">
+            <span class="material-symbols-outlined sisi-ico">layers</span>
+            <span class="sisi-lbl">Model &amp; Satelit</span>
+          </button>
+          <div class="sisi-body">
+            <div class="col col-model">
+          <div class="level-bar">
+            <button id="level-toggle" class="param-toggle" aria-label="Level ketinggian">
+              <span class="material-symbols-outlined param-ico">height</span>
+              <span class="param-lbl">Level</span>
+              <span class="material-symbols-outlined param-caret">expand_more</span>
+            </button>
+            <div class="panel levels">
+              <button class="level-btn active" data-level="surface">Permukaan</button>
+              <button class="level-btn" data-level="strato">Stratosfer, 70 hPa</button>
+            </div>
+          </div>
+
+          <div class="panel selects">
+            <div class="field">
+              <div class="label-caps">MODEL &amp; SATELIT</div>
+              <div class="select-wrap">
+                <select id="model-select"><option>GFS (NOAA) - 28 km</option></select>
+                <span class="material-symbols-outlined">arrow_drop_down</span>
+              </div>
+            </div>
+            <div class="field field--level">
+              <div class="label-caps">LEVEL</div>
+              <div class="select-wrap">
+                <select id="level-select" disabled><option value="surface">Permukaan</option></select>
+                <span class="material-symbols-outlined">arrow_drop_down</span>
+              </div>
+            </div>
+          </div>
+            </div>
+          </div>
+        </aside>
+        </div>
+
+        <!-- Alat peta yang DIKELUARKAN dari kartu Fitur atas permintaan user.
+             Bahasa, pencarian, dan zoom itu perabot peta yang dipakai terus
+             menerus, bukan fitur yang sesekali dibuka, jadi tempatnya di luar
+             kartu. Kotak carinya langsung bisa diketik, tidak perlu ditekan
+             dulu. Tombol cari lamanya tetap ada di markup tapi disembunyikan,
+             app.js masih memasang pendengar di sana. -->
+        <div class="alat">
+          <div class="alat-baris">
+            <!-- Menu header. Dulu dua ikon bulat di sebelah identitas, sekarang
+                 tautan berlabel bergaris rambut di atasnya, pola yang sama
+                 persis dengan menu di landing. Diminta user.
+                 Kelas dan id LAMA DIPERTAHANKAN, app.js masih memasang
+                 pendengar di #nav-arrow. Panahnya sendiri sudah tidak menyimpan
+                 kartu apa apa lagi, dia langsung menuju Smokewatch. -->
+            <nav class="alat-nav">
+              <a href="#" class="brand-info" title="Beranda">Home</a>
+              <a href="#" id="nav-arrow" class="nav-arrow"
+                 title="Buka Smokewatch, peta kualitas udara">Go to Smokewatch</a>
+              <a href="#" class="nav-arrow"
+                 title="Buka Oceansight, peta laut dan iklim">Go to Oceansight</a>
+            </nav>
+            <div class="search-wrap">
+              <button id="search-btn" class="icon-btn" aria-label="Cari kota / kabupaten" data-tip="Cari"><span class="material-symbols-outlined">search</span></button>
+              <div id="search-box" class="search-box">
+                <input id="search-input" type="text" placeholder="Cari kota atau kabupaten" autocomplete="off" />
+                <div id="search-results" class="search-results"></div>
+              </div>
+            </div>
+            <div class="lang">
+              <button class="active">ID</button>
+              <button disabled title="Segera">EN</button>
+            </div>
+          </div>
+          <!-- Layar penuh DIKELUARKAN dari kartu Fitur 4 Oktober 2026, diminta
+               user, dan ditaruh sejajar di kiri tombol zoom. Dia memang bukan
+               lapisan peta seperti isi kartu Fitur yang lain, dia perkakas
+               jendela, jadi tempatnya memang bersama zoom.
+               TANPA LABEL, cukup ikon, juga diminta. data-tip dibuang supaya
+               tooltip melayangnya pun tidak muncul, keterangannya cukup di
+               aria-label untuk pembaca layar. -->
+          <div class="zoom-baris">
+            <!-- Dibungkus .zoom, kelas yang SAMA dengan pasangan zoom di
+                 sebelahnya. Bukan kemalasan. Dengan kelas yang sama dia
+                 mewarisi tepi, isian, tinggi, dan warna huruf dari aturan
+                 yang sudah ada, jadi dua duanya DIJAMIN serupa selamanya,
+                 termasuk waktu bilahnya melayang di atas peta dan tepinya
+                 berganti jadi putih tembus pandang. Menulis gaya tandingan
+                 untuk satu tombol berarti dua tempat yang harus diingat
+                 tiap kali gaya bilah ini disetel. -->
+            <!-- Akurasi model. PINDAH KE SINI 19 Oktober 2026 sore, diminta
+                 pemilik, dulu dia di tumpukan status bersama Last update. Dia
+                 memang keterangan tentang PETANYA, bukan tentang kapan
+                 datanya datang, jadi tempatnya di deretan kontrol peta.
+
+                 Dibungkus .zoom dengan alasan yang sama persis dengan tombol
+                 tanda seru di bawahnya, supaya tepi, tinggi, dan warnanya
+                 dijamin ikut deretan ini selamanya. Yang dilepas cuma
+                 lebarnya, sebab isinya teks bukan ikon.
+
+                 Id-nya TETAP acc-badge, sebab updateAkurasi memakai id itu
+                 untuk mengisi teksnya, dan pendengar kliknya juga menempel
+                 di situ. Atribut hidden di bawah cuma menahan kedipan
+                 sebelum updateAkurasi jalan, sesudah itu selalu dibuka. -->
+            <div class="zoom zoom--akr" id="acc-badge" hidden>
+              <button type="button" aria-label="Akurasi lawan pengamatan permukaan METAR" title="Akurasi lawan pengamatan permukaan METAR">
+                <span class="material-symbols-outlined">target</span>
+                <span class="mono" id="acc-text"></span>
+              </button>
+            </div>
+            <!-- Lencana akurasi KEDUA, lawan radiosonde. Pasangan dari yang
+                 di atas, dan sengaja berdiri sendiri bukan bergantian, supaya
+                 dua duanya terbaca sekaligus. Bedanya pokok: yang atas
+                 PERMUKAAN dari METAR tiap jam, yang ini SELURUH KOLOM dari
+                 balon dua kali sehari. SELALU TAMPIL, diminta pemilik 27
+                 Oktober 2026. Model yang katalognya belum membawa
+                 akurasi_sonde berbunyi "Sonde : segera". -->
+            <div class="zoom zoom--akr" id="acc-badge-sonde" hidden>
+              <button type="button" aria-label="Akurasi lawan balon radiosonde"
+                      title="Akurasi lawan balon radiosonde">
+                <span class="material-symbols-outlined">altitude</span>
+                <span class="mono" id="acc-text-sonde"></span>
+              </button>
+            </div>
+            <div class="zoom zoom--fs">
+              <button id="fs-btn" aria-label="Layar penuh" title="Layar penuh"><span class="material-symbols-outlined">fullscreen</span></button>
+            </div>
+            <!-- Keterangan uji coba. Cuma ada di model privat, disembunyikan
+                 CSS lewat kelas .model-private di body. Pop up yang sudah
+                 ditutup tidak menjaga apa apa sesudahnya, jadi harus ada
+                 jalan membukanya lagi kapan saja. -->
+            <div class="zoom zoom--uji">
+              <button id="uji-btn" aria-label="Disclaimer" title="Disclaimer"><span class="material-symbols-outlined">priority_high</span></button>
+            </div>
+            <div class="zoom">
+              <button id="zoom-in" aria-label="Perbesar"><span class="material-symbols-outlined">add</span></button>
+              <button id="zoom-out" aria-label="Perkecil"><span class="material-symbols-outlined">remove</span></button>
+            </div>
+          </div>
+        <aside class="sisi sisi--kanan" id="sisi-fitur">
+          <button type="button" class="sisi-spine" id="spine-fitur"
+                  aria-controls="sisi-fitur" aria-expanded="false">
+            <span class="material-symbols-outlined sisi-ico">widgets</span>
+            <span class="sisi-lbl">Fitur</span>
+          </button>
+          <div class="sisi-body">
+        <div class="col items-end">
+          <!-- HP: kepala dropdown kontrol (desktop disembunyikan) -->
+          <button id="ctrl-toggle" class="ctrl-toggle" aria-label="Kontrol peta">
+            <span class="material-symbols-outlined ctrl-ico">more_horiz</span>
+            <span class="material-symbols-outlined ctrl-caret">expand_more</span>
+          </button>
+          <button id="geo-btn" class="icon-btn" aria-label="Cuaca di lokasi saya" data-tip="Lokasi"><span class="material-symbols-outlined">my_location</span></button>
+          <div class="city-wrap">
+            <button id="city-toggle" class="icon-btn" aria-label="Ikon kondisi cuaca per kota" data-tip="Kondisi"><span class="material-symbols-outlined">partly_cloudy_day</span></button>
+            <div id="cond-legend" class="cond-legend"></div>
+          </div>
+          <div class="fit-wrap">
+            <button id="cyclone-toggle" class="icon-btn" aria-label="Deteksi siklon + jalur prakiraan" data-tip="Siklon"><span class="material-symbols-outlined">cyclone</span></button>
+            <div id="cyc-note" class="cyc-note">
+            <div class="cyc-note-top">
+            <span class="material-symbols-outlined">error</span>
+            <span class="cyc-note-txt">Indikasi model GFS, bukan peringatan resmi BMKG/TCWC</span>
+            </div>
+            <div class="cyc-detail">
+            <div class="cyc-row"><span class="material-symbols-outlined cyc-ic" style="color:#7a1fa2">cyclone</span><b>Siklon Lintang Tinggi</b><span class="cyc-th">lintang ≥30° · angin ≥25 kt</span></div>
+            <div class="cyc-row"><span class="material-symbols-outlined cyc-ic" style="color:#d61f1f">cyclone</span><b>Siklon Tropis</b><span class="cyc-th">angin ≥34 kt · putaran kuat</span></div>
+            <div class="cyc-row"><span class="material-symbols-outlined cyc-ic" style="color:#f59f00">cyclone</span><b>Bibit Siklon</b><span class="cyc-th">angin 25-33 kt · berputar</span></div>
+            <div class="cyc-row"><span class="material-symbols-outlined cyc-ic" style="color:#1b7a3d">cyclone</span><b>Sirkulasi Siklonik</b><span class="cyc-th">angin ~20-24 kt · pusaran lemah</span></div>
+            </div>
+            <button type="button" class="cyc-tab" id="cyc-note-toggle" aria-label="Tampilkan keterangan siklon">
+            <span class="material-symbols-outlined cyc-caret">expand_more</span>
+            </button>
+            </div>
+          </div>
+          <!-- Stasiun radiosonde. Delapan titik tempat BMKG melepas balon
+               cuaca dua kali sehari, dan satu satunya pengamatan nyata yang
+               kita punya di atas permukaan. Daftar dan koordinatnya dipatok
+               di app.js, lihat STASIUN_SONDE, sebab stasiunnya tidak pindah. -->
+          <button id="sonde-toggle" class="icon-btn" aria-label="Stasiun radiosonde BMKG" data-tip="Radiosonde"><span class="material-symbols-outlined">altitude</span></button>
+          <div class="fit-wrap">
+            <button id="itcz-toggle" class="icon-btn" aria-label="Zona pertemuan angin (ITCZ)" data-tip="ITCZ"><span class="material-symbols-outlined">looks</span></button>
+            <div id="itcz-note" class="cyc-note itcz-note">
+            <div class="cyc-note-top">
+            <span class="material-symbols-outlined">looks</span>
+            <span class="cyc-note-txt">Zona pertemuan angin (ITCZ), indikasi model GFS</span>
+            </div>
+            <div class="cyc-detail">
+            <div class="itcz-lead">Sabuk tempat angin pasat dua belahan bumi bertemu lalu naik, memicu banyak awan dan hujan. Posisinya bergeser tiap musim, dan bisa putus-putus di sekitar Indonesia.</div>
+            <div class="cyc-row"><span class="itcz-sw itcz-sw-line"></span><b>Garis</b><span class="cyc-th">sumbu pertemuan angin</span></div>
+            <div class="cyc-row"><span class="itcz-sw itcz-sw-band"></span><b>Pita</b><span class="cyc-th">zona konvergensi, awan &amp; hujan</span></div>
+            </div>
+            <button type="button" class="cyc-tab" id="itcz-note-toggle" aria-label="Tampilkan keterangan ITCZ">
+            <span class="material-symbols-outlined cyc-caret">expand_more</span>
+            </button>
+            </div>
+          </div>
+          <!-- MJO, 5 Oktober 2026. Pita BUJUR, kebalikan geometri ITCZ yang
+               pita LINTANG. Tombolnya disembunyikan sampai modelnya punya
+               mjo.json atau profil yang cukup lebar, lihat terapkanFiturModel. -->
+          <div class="fit-wrap">
+            <button id="mjo-toggle" class="icon-btn" aria-label="Selubung MJO di ekuator" data-tip="MJO"><span class="material-symbols-outlined">waves</span></button>
+            <div id="mjo-note" class="cyc-note mjo-note">
+            <div class="cyc-note-top">
+            <span class="material-symbols-outlined">waves</span>
+            <span class="cyc-note-txt">MJO</span>
+            </div>
+            <div class="cyc-detail">
+            <div class="itcz-lead">Gelombang hujan raksasa yang berjalan ke timur di sepanjang khatulistiwa, dari Afrika timur sampai Pasifik. Satu putarannya 30 sampai 60 hari. Waktu dia lewat Indonesia, hujan bertambah banyak.</div>
+            <div id="mjo-fase" class="mjo-fase" hidden></div>
+            <!-- Tiga layer anomali. Kelas .layer-btn dan data-layer SENGAJA
+                 sama dengan tombol parameter di sidebar, supaya mesin yang
+                 sudah ada yang mengurus klik, kelas active, dan legenda.
+                 Disembunyikan sampai backend mengirim layernya. -->
+            <div id="mjo-anom" class="mjo-anom" hidden>
+              <span class="mjo-anom-lbl">Kontur anomali</span>
+              <div class="mjo-anom-baris">
+                <!-- TANPA data-tip. Di kolom kanan, atribut itu BUKAN tooltip
+                     melainkan label yang SELALU tampil di kiri tombol, itu
+                     mekanisme yang memunculkan tulisan LOKASI dan SIKLON.
+                     Dipasangi kalimat panjang, dia tercetak raksasa melintasi
+                     layar. Sempat terjadi. Keterangannya di baris bawah. -->
+                <button class="layer-btn mjo-anom-btn" data-layer="olr_anom" hidden><span class="lb-txt">OLR</span></button>
+                <button class="layer-btn mjo-anom-btn" data-layer="u850_anom" hidden><span class="lb-txt">U850</span></button>
+                <button class="layer-btn mjo-anom-btn" data-layer="u200_anom" hidden><span class="lb-txt">U200</span></button>
+              </div>
+              <span class="mjo-anom-ket">OLR negatif berarti awan konveksi dalam, itu inti MJO. Angin positif berarti baratan.</span>
+            </div>
+            <div class="cyc-row"><span class="itcz-sw mjo-sw-band"></span><b>Pita</b><span class="cyc-th">selubung lembap, tepinya kabur</span></div>
+            <div class="cyc-row"><span class="itcz-sw mjo-sw-line"></span><b>Garis</b><span class="cyc-th">pusat selubung</span></div>
+            <button type="button" id="hov-buka" class="mjo-hov-btn" hidden>
+              <span class="material-symbols-outlined">grid_on</span>
+              <span>Hovmoller, rambatan ke timur</span>
+            </button>
+            <div id="mjo-sumber" class="mjo-sumber"></div>
+            </div>
+            <button type="button" class="cyc-tab" id="mjo-note-toggle" aria-label="Tampilkan keterangan MJO">
+            <span class="material-symbols-outlined cyc-caret">expand_more</span>
+            </button>
+            </div>
+          </div>
+          <!-- AUSMI, 7 Oktober 2026. Saudara MJO, sama sama indeks dari
+               u850, bedanya AUSMI satu KOTAK tetap sedangkan MJO satu pita
+               bujur yang bergerak. Tombolnya menggambar kotaknya di peta,
+               supaya angkanya kelihatan datang dari mana. Disembunyikan
+               sampai modelnya punya ausmi.json, lihat terapkanFiturModel. -->
+          <div class="fit-wrap">
+            <button id="ausmi-toggle" class="icon-btn" aria-label="Kotak indeks AUSMI, monsun Australia" data-tip="AUSMI"><span class="material-symbols-outlined">swap_horiz</span></button>
+            <div id="ausmi-note" class="cyc-note ausmi-note">
+            <div class="cyc-note-top">
+            <span class="material-symbols-outlined">swap_horiz</span>
+            <span class="cyc-note-txt">AUSMI</span>
+            </div>
+            <div class="cyc-detail">
+            <div class="itcz-lead">Indeks monsun Australia. Angin timur barat di ketinggian 850 hPa dirata ratakan di satu kotak tetap di utara Australia. Baratan berarti monsunnya aktif dan Indonesia masuk musim hujan, timuran berarti sebaliknya.</div>
+            <!-- JEBAKAN ISTILAH, ditulis di layar bukan cuma di kode. Banner
+                 Monsun di sebelah memakai istilah Indonesia, tempat "Monsun
+                 Australia" justru berarti musim KEMARAU. AUSMI memakai
+                 istilah internasional dan artinya hampir berlawanan. Tanpa
+                 kalimat ini dua banner itu terbaca saling bertentangan. -->
+            <div class="ausmi-awas">Jangan tertukar dengan banner Monsun. Di sana "Monsun Australia" berarti angin timuran, musim kemarau. Di sini AUSMI aktif berarti baratan, musim hujan.</div>
+            <div id="ausmi-angka" class="ausmi-angka" hidden></div>
+            <div id="ausmi-onset" class="ausmi-onset" hidden></div>
+            <button type="button" id="ausmi-buka" class="mjo-hov-btn" hidden>
+              <span class="material-symbols-outlined">show_chart</span>
+              <span>Grafik musiman dan onset</span>
+            </button>
+            <div id="ausmi-sumber" class="mjo-sumber"></div>
+            </div>
+            <button type="button" class="cyc-tab" id="ausmi-note-toggle" aria-label="Tampilkan keterangan AUSMI">
+            <span class="material-symbols-outlined cyc-caret">expand_more</span>
+            </button>
+            </div>
+          </div>
+          <!-- Alarm hujan, 4 Oktober 2026. MENYALA sejak awal, beda dengan
+               fitur lain di baris ini yang mati sampai dinyalakan. Dia alarm,
+               jadi dia harus sudah bekerja sebelum orang mencarinya. -->
+          <button id="alarm-toggle" class="icon-btn active" aria-label="Alarm hujan di kota" data-tip="Alarm Hujan"><span class="material-symbols-outlined">notifications_active</span></button>
+          <!-- Skew-T, 4 Oktober 2026. DIPINDAH KE SINI dari dalam panel titik,
+               diminta user. Dulu dia kartu lipat di kaki sidebar titik, jadi
+               orang harus mengklik peta dulu, menggulir sampai dasar, baru
+               menemukannya. Sekarang dia alat yang dipilih dulu lalu
+               titiknya ditunjuk.
+               Disembunyikan kalau model yang dipilih tidak punya
+               profile_meta.json, lihat SKEWT_ADA. -->
+          <button id="skewt-toggle" class="icon-btn" aria-label="Plot profil atmosfer Skew-T" data-tip="Skew-T" hidden><span class="material-symbols-outlined">stacked_line_chart</span></button>
+          <div class="phenom-wrap">
+            <button id="mon-toggle" class="icon-btn" aria-label="Fenomena atmosfer" data-tip="Fenomena"><span class="material-symbols-outlined">explore</span></button>
+            <div id="phenom-panel" class="phenom-panel"></div>
+          </div>
+          <button id="share-btn" class="icon-btn" aria-label="Bagikan tampilan ini" data-tip="Bagikan"><span class="material-symbols-outlined">share</span></button>
+        </div>
+          </div>
+        </aside>
+        </div>
+
+        <!-- kanan: lang + zoom + kontrol -->
+        <!-- ============ KARTU TEPI KANAN, FITUR ============
+             Kembaran kartu kiri, cuma menempel di tepi kanan dan labelnya
+             diputar ke arah sebaliknya. Tombol pemunculnya SENGAJA terpisah
+             dari yang kiri, diminta user, jadi Parameter dan Fitur tidak
+             pernah saling menutup. -->
+
+      </div>
+
+      <!-- ============ BOTTOM: slider (kiri) + legenda (kanan) ============ -->
+      <div class="ui-bottom">
+        <!-- timeline / slider — bawah kiri -->
+        <div class="panel timeline">
+          <div class="tl-btns">
+            <button id="play-btn" class="tl-btn" title="Play/Pause"><span class="material-symbols-outlined" id="play-icon">play_arrow</span></button>
+          </div>
+          <div class="tl-main">
+            <div class="tl-cur"><span class="mono" id="valid-time">—</span></div>
+            <input type="range" id="time-slider" min="0" max="0" value="0" step="1" />
+            <div id="tl-ticks" class="tl-ticks"></div>
+          </div>
+        </div>
+
+        <!-- legenda — bawah kanan (legenda ikon kondisi di atas, muncul saat toggle) -->
+        <div class="legend-col">
+          <!-- Kredit sumber data. WAJIB, bukan hiasan. ECMWF open data itu
+               CC BY 4.0 yang mengharuskan kalimat penyebutannya DITAMPILKAN,
+               dan Esri juga minta alasnya disebut. Sebelum ini atribusinya
+               memang sudah ditulis di `attribution:` tileLayer, tapi petanya
+               dibuat dengan attributionControl: false sehingga tidak pernah
+               ada satu pun yang dirender. Teksnya diisi app.js, sebab syarat
+               tiap model berbeda dan ganti model memuat ulang halaman. -->
+          <div class="kredit">
+            <span id="kredit-data"></span>
+            <span class="kredit-alas" id="kredit-alas"></span>
+          </div>
+          <!-- Tombol memunculkan lagi panel titik, DI ATAS bar legenda dan
+               rata kanan, diminta pemilik. Sebelumnya mengambang bebas di
+               pojok kanan bawah dan tertimpa bar legenda ini, jadi tidak
+               pernah ketemu. Hanya tampil sesudah ada titik dipilih. -->
+          <button id="pt-reopen" title="Tampilkan lagi panel titik"><span class="material-symbols-outlined">expand_less</span>Panel titik</button>
+          <!-- Legenda ALAS. Cuma muncul waktu sebuah layer digambar di atas
+               layer lain, dan untuk sekarang itu cuma AMV yang duduk di
+               atas Brightness Temperature. Dua sistem warna di satu layar
+               WAJIB dua keterangan, kalau tidak warna awannya jadi hiasan
+               yang tidak ada yang bisa membacanya. -->
+          <div class="legend-alas-baris" id="legend-alas" hidden>
+            <div class="legend-panel">
+              <div class="legend-head mono" id="legend-alas-head">°C</div>
+              <div class="legend" id="legend-alas-cells"></div>
+            </div>
+          </div>
+          <div class="legend-panel">
+            <div class="legend-head mono" id="legend-head">KNOTS</div>
+            <div class="legend" id="legend-cells"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast kecil (mis. "Link disalin") -->
+    <!-- ============ TATA LETAK HP ============
+         Semua kontrol dirangkum ke satu bilah bawah yang disembunyikan di luar
+         bingkai. Isinya DIBANGUN di app.js dari tombol yang sudah ada, dan
+         kliknya diteruskan ke tombol aslinya. Sengaja begitu: satu sumber
+         kebenaran, jadi tak ada dua tempat yang harus disamakan tiap kali ada
+         parameter baru. Di desktop seluruh blok ini disembunyikan CSS. -->
+    <button id="lowbar-handle" class="lowbar-handle" aria-label="Buka panel kontrol">
+      <span class="material-symbols-outlined">keyboard_arrow_up</span>
+    </button>
+    <div id="lowbar" class="lowbar" aria-hidden="true">
+      <div class="lowbar-grip"></div>
+      <div id="lowbar-body" class="lowbar-body"></div>
+    </div>
+
+
+    <!-- Tumpukan keterangan (Kondisi, Siklon, ITCZ, Fenomena) di kiri bawah,
+         bisa diciutkan keluar bingkai lewat panah di sisinya. -->
+    <div id="ket-stack" class="ket-stack" hidden>
+      <div id="ket-body" class="ket-body"></div>
+      <button id="ket-toggle" class="ket-toggle" aria-label="Sembunyikan keterangan">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Kartu Tentang -->
+    <!-- Gerbang sandi, dipakai DUA pintu: model privat dan unduhan CSV panel
+         titik. Judul dan catatannya ditulis ulang mintaSandi() tiap kali
+         dibuka, jadi jangan mengandalkan kalimat yang tertulis di sini.
+         CATATAN: ini di sisi browser, jadi cuma penghalang sopan, BUKAN
+         pengaman. Sandinya ada di app.js yang bisa dibaca siapa saja, dan
+         berkas datanya sendiri tetap publik. -->
+    <div id="pw-overlay" class="about-overlay">
+      <div class="pw-card">
+        <span class="about-tag">TERKUNCI</span>
+        <h2 id="pw-title" class="pw-title">Model terkunci</h2>
+        <p id="pw-note" class="pw-note">Masukkan sandi untuk menampilkan model ini.</p>
+        <input id="pw-input" class="pw-input" type="password" autocomplete="off"
+               spellcheck="false" placeholder="Sandi" aria-label="Sandi" />
+        <div id="pw-err" class="pw-err" hidden>Sandi salah.</div>
+        <div class="pw-act">
+          <button id="pw-cancel" type="button" class="pw-btn">Batal</button>
+          <button id="pw-ok" type="button" class="pw-btn pw-btn-primary">Buka</button>
+        </div>
+        <!-- Tautannya DIISI app.js, bukan dipatok di sini, sebab perihal
+             suratnya ikut pintu mana yang sedang terkunci. href di bawah
+             cuma bekal kalau skripnya belum sempat jalan. -->
+        <p class="pw-hubungi">Hubungi: <a id="pw-surat" class="pw-surat"
+           href="mailto:envirocircleind@gmail.com" target="_blank" rel="noopener"
+           title="Tulis surat ke envirocircleind@gmail.com">envirocircleind@gmail.com</a></p>
+      </div>
+    </div>
+
+    <!-- KETERANGAN UJI COBA model privat. Diminta pemilik atas saran rekan
+         tim, dan alasannya memang kuat. Setelan model ini sama untuk seluruh
+         Indonesia, jadi pembaca berhak tahu batasnya sebelum memakai
+         angkanya. Muncul sekali tiap sesi waktu model privat dibuka, dan
+         bisa dibuka lagi lewat tombol tanda seru di samping layar penuh. -->
+    <div id="uji-overlay" class="about-overlay">
+      <div class="pw-card uji-card">
+        <button id="uji-close" type="button" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <h2 class="pw-title">Disclaimer</h2>
+        <p class="uji-teks">Informasi dari model ini bersifat eksperimental dan masih dalam tahap uji coba.</p>
+        <div class="pw-act">
+          <button id="uji-ok" type="button" class="pw-btn pw-btn-primary">Saya mengerti</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="about-overlay" class="about-overlay">
+      <!-- Kartu Tim Envirocircle -->
+      <div id="about-card-team" class="about-card about-card--team">
+        <button id="about-close-team" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="tm-head">
+          <span class="about-tag">TIM ENVIROCIRCLE</span>
+          <h2 class="about-name">Tim Envirocircle</h2>
+          <p class="about-intro">Atmosight mengubah model cuaca global yang gratis jadi peta yang enak dibaca siapa saja. Angin, hujan, suhu, kelembapan, tekanan, dan tutupan awan sampai tiga hari ke depan, diperbarui otomatis tiap hari. Kami tim kecil di baliknya, dari data mentah sampai tampilan di layarmu.</p>
+        </div>
+        <div class="tm-row">
+          <figure class="tm tm--side tm--left">
+            <div class="tm-photo"><img src="tim-farras.jpg" alt="Farras Ghaly" /></div>
+            <figcaption class="tm-name">Farras Ghaly</figcaption>
+          </figure>
+          <figure class="tm tm--lead">
+            <div class="tm-photo"><img src="tim-alvin.jpg" alt="Alvin Pratama" /></div>
+            <figcaption class="tm-name">Alvin Pratama</figcaption>
+          </figure>
+          <figure class="tm tm--side tm--right">
+            <div class="tm-photo"><img src="tim-andre.jpg" alt="Andreas Boni Baik Simamora" /></div>
+            <figcaption class="tm-name">Andreas Boni Baik Simamora</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ KARTU HOVMOLLER, SUBFITUR MJO ============
+         Sumbu datar bujur, sumbu tegak waktu mengalir ke bawah. Gejala yang
+         merambat ke timur muncul sebagai garis miring kiri-atas ke
+         kanan-bawah. Ini satu satunya tampilan yang bisa membuktikan
+         perambatan, dan datanya WAJIB dari backend sebab butuh puluhan hari
+         ke belakang. Lapisan dan cara menutupnya meniru #skt-overlay. -->
+    <div id="hov-overlay" class="about-overlay">
+      <div id="hov-card" class="hov-kartu" role="dialog" aria-modal="true" aria-label="Diagram Hovmoller">
+        <button id="hov-close" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="hov-kepala">
+          <div>
+            <span class="hov-label">MJO</span>
+            <h3 class="hov-judul">Rambatan ke timur</h3>
+          </div>
+          <div id="hov-tab" class="hov-tab">
+            <button type="button" class="hov-tab-btn active" data-hov="olr_anom">OLR</button>
+            <button type="button" class="hov-tab-btn" data-hov="u850_anom">U850</button>
+            <button type="button" class="hov-tab-btn" data-hov="u200_anom">U200</button>
+          </div>
+        </div>
+        <div id="hov-badan" class="hov-badan">
+          <canvas id="hov-kanvas"></canvas>
+          <div id="hov-pesan" class="hov-pesan" hidden></div>
+          <div id="hov-legenda" class="hov-legenda"></div>
+          <p class="hov-ket">Anomali dirata ratakan 15&deg;LS sampai 15&deg;LU. Waktu mengalir ke bawah, jadi gejala yang merambat ke timur terbaca sebagai garis miring ke kanan bawah. Dua garis putus menandai bujur Indonesia, 95 sampai 141&deg;BT.</p>
+        </div>
+        <div id="hov-kosong" class="hov-pesan" hidden>Deret Hovmoller belum dikirim backend untuk model ini. Diagram ini butuh puluhan hari data ke belakang, dan prakiraan 72 jam saja tidak cukup untuk memperlihatkan rambatan MJO.</div>
+      </div>
+    </div>
+
+    <!-- ============ KARTU GRAFIK AUSMI ============
+         Cangkangnya meniru kartu Hovmoller, klik di luar dan Escape, supaya
+         perilaku semua kartu melayang di app ini seragam. -->
+    <div id="ausmi-overlay" class="about-overlay">
+      <div id="ausmi-card" class="hov-kartu ausmi-kartu" role="dialog" aria-modal="true" aria-label="Grafik AUSMI">
+        <button id="ausmi-close" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="hov-kepala">
+          <div>
+            <span class="hov-label">AUSMI</span>
+            <h3 class="hov-judul">Monsun Australia</h3>
+          </div>
+          <div id="ausmi-kini" class="ausmi-kini"></div>
+        </div>
+        <div class="hov-badan">
+          <div id="ausmi-plot" class="ausmi-plot"></div>
+          <div id="ausmi-kosong" class="hov-pesan" hidden></div>
+          <p class="hov-ket">Garis tebal nilai harian yang sudah dihaluskan lima hari, garis tipis nilai mentahnya, garis putus klimatologi 1991 sampai 2020. Di atas nol berarti baratan, monsun aktif.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ KARTU SKEW-T ============
+         Lapisan dan cara menutupnya meniru #akr-overlay dan #about-overlay,
+         klik di luar dan Escape, supaya perilakunya seragam. -->
+    <div id="skt-overlay" class="about-overlay">
+      <div id="skt-card" class="skt-kartu" role="dialog" aria-modal="true">
+        <button id="skt-close" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="skt-isi"></div>
+      </div>
+    </div>
+
+    <!-- ============ PLOT BANDING ANTAR MODEL ============
+         21 Oktober 2026, diminta pemilik. Satu parameter, beberapa model
+         dalam satu bidang, dengan garis tegak penanda jam sekarang dan
+         bagian prakiraan digambar putus putus.
+
+         Lapisannya memakai .about-overlay yang sudah ada, jadi cara
+         menutupnya sama dengan Skew-T dan kartu akurasi, dan tidak ada
+         perilaku baru yang perlu dihafal.
+
+         Isinya DIBANGUN app.js, di sini cuma cangkangnya. Daftar modelnya
+         dibaca dari tabel MODELS waktu tombolnya ditekan, jadi model yang
+         nanti ditambahkan ikut sendiri tanpa menyentuh berkas ini. -->
+    <div id="bd-overlay" class="about-overlay">
+      <div id="bd-card" class="bd-kartu" role="dialog" aria-modal="true">
+        <button id="bd-close" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="bd-isi"></div>
+      </div>
+    </div>
+
+    <!-- ============ KARTU AKURASI ============
+         4 Oktober 2026, diminta user. Dulu rincian verifikasi cuma ada di
+         atribut title badge, jadi dia tidak pernah terbaca di HP dan tidak
+         pernah terbaca orang yang tidak kebetulan mendiamkan kursornya.
+
+         Isinya DIBANGUN DARI catalog.akurasi, tidak satu angka pun ditulis
+         di sini. Model yang belum punya verifikasi mengirim {status:"soon"}
+         dan kartunya berganti jadi satu kalimat.
+
+         Lapisan dan cara menutupnya meniru #about-overlay yang sudah ada,
+         klik di luar dan Escape, supaya perilakunya seragam. -->
+    <div id="akr-overlay" class="about-overlay">
+      <div id="akr-card" class="akr-card" role="dialog" aria-modal="true" aria-labelledby="akr-judul">
+        <button id="akr-close" class="about-close" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <div class="akr-isi"></div>
+      </div>
+    </div>
+
+    <!-- Skeleton loading — meniru layout UI biar transisi mulus saat refresh -->
+    <div id="skeleton" aria-hidden="true">
+      <div class="sk-top">
+        <div class="sk-col">
+          <div class="sk-panel sk-brand">
+            <div class="sk-bar sk-logo"></div>
+            <div class="sk-lines">
+              <div class="sk-bar sk-line-lg"></div>
+              <div class="sk-bar sk-line-sm"></div>
+            </div>
+          </div>
+          <div class="sk-panel sk-layers">
+            <div class="sk-bar"></div><div class="sk-bar"></div><div class="sk-bar"></div>
+            <div class="sk-bar"></div><div class="sk-bar"></div><div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+          </div>
+          <div class="sk-panel sk-selects">
+            <div class="sk-bar"></div><div class="sk-bar"></div>
+          </div>
+        </div>
+        <div class="sk-col sk-right">
+          <div class="sk-bar sk-mini"></div>
+          <div class="sk-bar sk-mini"></div>
+          <div class="sk-bar sk-mini"></div>
+          <div class="sk-bar sk-mini"></div>
+        </div>
+      </div>
+      <div class="sk-bottom">
+        <div class="sk-bar sk-slider"></div>
+        <div class="sk-bar sk-legend"></div>
+      </div>
+      <div class="sk-center">
+        <img class="sk-mark" src="img/logo-envirocircle.png" width="60" height="60" alt="" />
+        <div class="sk-load-text mono">Memuat data cuaca…</div>
+      </div>
+    </div>
+
+    <div id="loading">Memuat data model…</div>
+
+    <!-- ============ PETUNJUK KURSOR ============
+         Label kecil yang mengikuti kursor selama dia di atas peta, 27 Sep
+         2026, diminta user. Sebabnya petanya tidak punya satu pun tanda
+         bahwa dia bisa diklik, jadi orang tidak tahu panel titik itu ada.
+         Warnanya sama dengan bidang sorot di kartu Parameter dan Fitur,
+         jadi lime di app ini konsisten berarti SATU HAL, bisa diklik.
+         Diletakkan di sini, di luar #ui, supaya dia tidak ikut aturan
+         pointer-events di sana dan tidak pernah menghalangi klik ke peta.
+         Perilakunya di app.js, cari "petunjuk kursor". -->
+    <div id="klik-petunjuk" class="klik-petunjuk" aria-hidden="true">Click Here</div>
+
+
+    <!-- ============ PANEL TITIK, PINDAH KE BAWAH 13 Oktober 2026 ============
+
+         Dulu panel ini menempel di tepi KANAN dan isinya tegak, ringkasan,
+         saran, kartu tiga hari, grafik, lalu tabel per jam yang digulir ke
+         bawah. Diganti meteogram mendatar ala Windy atas permintaan pemilik,
+         sebab membaca deret waktu itu memang lebih enak mendatar, dan peta
+         tidak lagi terpotong 380 px di kanan.
+
+         Isinya sekarang TIGA lapis.
+         1. Kepala, nama titik dan tombol.
+         2. Chip konteks, fenomena yang sedang lewat di atas titik itu,
+            ITCZ, MJO, monsun, dan siklon terdekat. Datanya sudah ada di app,
+            cuma belum pernah dikaitkan ke satu titik.
+         3. Meteogram, satu kolom per langkah waktu, digulir mendatar.
+
+         id lama `pt-coords`, `pt-export`, `pt-close`, `pt-hide`, `pt-reopen`
+         SENGAJA DIPERTAHANKAN, app.js masih memasang pendengar di sana dan
+         setPointLabel masih menulis ke pt-coords. -->
+    <section id="meteo-bar" aria-label="Detail titik terpilih">
+      <div class="mb-head">
+        <div class="mb-judul">
+          <span class="badge badge-lime">TITIK TERPILIH</span>
+          <span class="mb-nama mono" id="pt-coords">—</span>
+        </div>
+        <div class="mb-btns">
+          <button id="pt-export" class="mb-btn" title="Unduh data titik ini sebagai CSV, perlu sandi"><span class="material-symbols-outlined">download</span><span class="mb-btn-t">CSV</span><span class="material-symbols-outlined mb-gembok" aria-hidden="true">lock</span></button>
+          <button id="pt-plot" class="mb-btn" title="Bandingkan parameter ini antar model dalam satu grafik"><span class="material-symbols-outlined">ssid_chart</span><span class="mb-btn-t">Banding Model</span></button>
+          <button id="pt-hide" class="mb-btn" title="Kecilkan"><span class="material-symbols-outlined">expand_more</span></button>
+          <button id="pt-close" class="mb-btn" title="Tutup"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </div>
+      <!-- Badan panel dibelah dua. Blok fenomena BERDIRI SENDIRI di markup,
+           bukan ditulis ulang oleh renderPoint, sebab di dalamnya ada peta
+           Leaflet sungguhan. Kalau innerHTML-nya ditimpa tiap titik diganti,
+           peta itu ikut dibongkar dan harus dibangun ulang tiap klik. -->
+      <div class="mb-body">
+        <div class="mb-scroll" id="mb-body"></div>
+        <!-- Blok fenomena di KANAN, diminta pemilik. Dia mengisi ruang yang
+             tersisa di samping meteogram, dan dengan model berkolom sedikit
+             seperti GFS ruang itu memang menganga di sebelah kanan. -->
+        <aside class="mb-fenomena" id="mb-fenomena">
+          <!-- ENAM PANEL, susunan 3 x 2, mengikuti sketsa pemilik.
+               Wadah peta dan isi dipisah di tiap panel yang punya peta, sebab
+               isi ditulis ulang tiap titik berganti sedangkan peta Leaflet
+               tidak boleh ikut dibongkar.
+               data-fitur menyalakan lencana "buka fitur" waktu disorot. -->
+          <div class="mb-sel" id="mb-mjo" data-fitur="mjo"></div>
+
+          <div class="mb-sel" id="mb-ausmi" data-fitur="ausmi">
+            <div class="mb-sel-judul">Indeks AUSMI<span id="mb-ausmi-sumber"></span></div>
+            <div class="mb-mini" id="mb-peta-ausmi"></div>
+            <div class="mb-sel-isi" id="mb-ausmi-isi"></div>
+          </div>
+
+          <div class="mb-sel" id="mb-siklon" data-fitur="siklon"></div>
+
+          <div class="mb-sel" id="mb-kondisi"></div>
+
+          <div class="mb-sel" id="mb-itcz" data-fitur="itcz">
+            <div class="mb-sel-judul">Intertropical Convergence Zone</div>
+            <div class="mb-mini" id="mb-peta-itcz"></div>
+            <div class="mb-sel-isi" id="mb-itcz-isi"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/protomaps-leaflet@4.0.1/dist/protomaps-leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
+  <script src="skewt.js"></script>
+  <script src="sisi.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# data sumber & perantara (besar, tak perlu di-deploy)
+PANGAN_KOMBINASI_KOMODITAS.gdb/
+*.gdb.zip
+admin_all.geojson
+pangan_new*
+*.zip
+*.mbtiles
+
+# sisa PWA atmosight (tak dipakai)
+favicon.png
+icon-192.png
+icon-512.png
+manifest.webmanifest
+sw.js
+
+# gambar atmosight — hanya logo Kemenhut yang dipakai
+img/*
+!img/logo-kemenhut.png
+
+# lain-lain
+.DS_Store
+*.npz
+*.npy
