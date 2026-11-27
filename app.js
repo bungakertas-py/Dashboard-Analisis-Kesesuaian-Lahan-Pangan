@@ -8014,7 +8014,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
         +'<div class="kp"><div class="kp-v">'+m.bp+'%</div><div class="kp-l">Potensi</div></div>'
         +'<div class="kp"><div class="kp-v">'+m.ns1+'</div><div class="kp-l">Komoditas S1</div></div>'
         +'<div class="kp"><div class="kp-v">'+(m.unggul>=0?KN[m.unggul]:"-")+'</div><div class="kp-l">Unggulan</div></div></div></div>';
-      var clsN=["S1","S2","S3","Tidak"];
+      var clsN=["S1","S2","S3","N"];
       var pie='<div class="slot s-pie"><div class="slot-k">Kelas kesesuaian</div><div class="ins-c">'
         +ring(m.cls,CLSCOL,0)+legend(clsN.map(function(nm,i){return [nm,CLSCOL[i],kha(m.cls[i])];}))+'</div></div>';
       var donut='<div class="slot s-donut"><div class="slot-k">Kesesuaian Komoditas</div><div class="ins-c">'
