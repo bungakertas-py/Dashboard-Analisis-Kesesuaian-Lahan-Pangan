@@ -7887,7 +7887,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     var html = classesFor().map(function(c){
       var off=isKom && !KOMON[c[1]];
       var style = c[2]
-        ? 'width:auto;min-width:0;background:transparent;border:2px solid '+c[0]+';box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;padding:6px 12px;font-size:11.5px;font-weight:600;white-space:nowrap;'
+        ? 'width:auto;min-width:0;background:transparent;border:1px solid '+hexRgba(c[0],.6)+';color:#fff;padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'
         : 'width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#074173":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"");
       return '<div class="legend-cell'+(isKom?" kom-toggle":"")+'" data-kom="'+(isKom?c[1]:"")+'" data-col="'+c[0]+'" title="'+(isKom?"klik hidup/mati":"")+'" style="'+style+'">'+c[1]+'</div>';
     }).join("");
