@@ -7834,18 +7834,24 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   if (typeof map === "undefined" || typeof L === "undefined" || typeof protomapsL === "undefined") { console.warn("pangan: dependensi tak ada"); return; }
   var KOMKOL={Kakao:"KKO","Ubi Kayu":"KUK",Vanili:"KVL","Kopi Robusta":"KKB",Lada:"KLD",Tebu:"KTB","Kopi Arabika":"KKA"};
   var KELAS={S1:"#1b5e20",S2:"#4f9a53",S3:"#b4ca84",N:"#d8c7a8"};
-  // Warna resmi Status & Fungsi Kawasan Hutan (konservasi KSA/KPA = ungu)
-  var FUNGSI={"Hutan Produksi Tetap":"#ffe100","Hutan Produksi Terbatas":"#86d300","Hutan Produksi yang dapat di Konversi":"#ffb3d1",
-    "Hutan Lindung":"#15a03a","Areal Penggunaan Lain":"#ffffff","Belum terdefinisi":"#9aa0a6","Tubuh Air":"#8fb3c9",
-    "Taman Hutan Raya":"#c13ad6","Cagar Alam":"#c13ad6","Taman Nasional":"#c13ad6","Taman Wisata Alam/Hutan Wisata":"#c13ad6",
-    "Taman Buru":"#c13ad6","Suaka Margastwa":"#c13ad6","Hutan (Kawasan) Suaka Alam/Wisata":"#c13ad6","Cagar Alam (Perairan)":"#c13ad6"};
-  var FUNGSI_LEGEND=[["#c13ad6","Suaka/Pelestarian Alam"],["#15a03a","Hutan Lindung"],["#86d300","HP Terbatas"],["#ffe100","HP Tetap"],["#ffb3d1","HP Konversi"],["#ffffff","Penggunaan Lain"]];
-  function fungsiShort(s){return (s||"").replace("Hutan Produksi yang dapat di Konversi","HP Konversi").replace("Hutan Produksi Terbatas","HP Terbatas").replace("Hutan Produksi Tetap","HP Tetap").replace("Areal Penggunaan Lain","Penggunaan Lain");}
+  // Warna resmi Status & Fungsi Kawasan Hutan
+  var FUNGSI={"Hutan Produksi Tetap":"#ffe100","Hutan Produksi Terbatas":"#9be84f","Hutan Produksi yang dapat di Konversi":"#ffb3d1",
+    "Hutan Lindung":"#0a8a1e","Areal Penggunaan Lain":"#e8e8e8","Belum terdefinisi":"#9aa0a6","Tubuh Air":"#1dd3e0",
+    "Taman Hutan Raya":"#e000d0","Cagar Alam":"#e000d0","Taman Nasional":"#e000d0","Taman Wisata Alam/Hutan Wisata":"#e000d0",
+    "Taman Buru":"#e000d0","Suaka Margastwa":"#e000d0","Hutan (Kawasan) Suaka Alam/Wisata":"#e000d0","Cagar Alam (Perairan)":"#c13ad6"};
+  var FUNGSI_LAUT="Cagar Alam (Perairan)", FUNGSI_APL="Areal Penggunaan Lain";
+  // [warna, label, outline?] — Konservasi Laut (garis ungu) & APL (garis hitam) fill-nya kosong
+  var FUNGSI_LEGEND=[["#e000d0","Kawasan Konservasi",0],["#c13ad6","Kawasan Konservasi Laut",1],["#0a8a1e","Hutan Lindung",0],
+    ["#ffe100","Hutan Produksi Tetap",0],["#9be84f","Hutan Produksi Terbatas",0],["#ffb3d1","HP dapat Dikonversi",0],
+    ["#111111","Area Penggunaan Lain",1],["#1dd3e0","Tubuh Air",0]];
+  function fungsiShort(s){return (s||"").replace("Hutan Produksi yang dapat di Konversi","HP Dikonversi").replace("Hutan Produksi Terbatas","HP Terbatas").replace("Hutan Produksi Tetap","HP Tetap").replace("Areal Penggunaan Lain","Penggunaan Lain").replace("Cagar Alam (Perairan)","Konservasi Laut");}
+  function strokeOf(p){ if(KPARAM!=="fungsi") return "rgba(0,0,0,0)"; var v=p.FUNGSIKWS; if(v===FUNGSI_APL) return "#000000"; if(v===FUNGSI_LAUT) return "#c13ad6"; return "rgba(0,0,0,0)"; }
+  function strokeW(p){ if(KPARAM!=="fungsi") return 0; var v=p.FUNGSIKWS; return (v===FUNGSI_APL||v===FUNGSI_LAUT)?1.4:0; }
   var NEUTRAL="#b9bfc4";
-  var KOMCOL={Kakao:"#6F4E37","Ubi Kayu":"#D6A96A",Vanili:"#C9B458","Kopi Robusta":"#3E2A20","Kopi Arabika":"#A23B2E",Lada:"#5B7A34",Tebu:"#C2C84A"};
+  var KOMCOL={"Kopi Robusta":"#fc3a52","Kopi Arabika":"#ff5b8a",Kakao:"#f58a2b",Tebu:"#ffc013","Ubi Kayu":"#b9ec5e",Lada:"#3f9e52",Vanili:"#15cde0"};
   var KOMORDER=["Kopi Robusta","Kopi Arabika","Kakao","Tebu","Ubi Kayu","Lada","Vanili"];
   var KOMON={}; KOMORDER.forEach(function(c){KOMON[c]=true;});
-  var PARAMS=[{k:"sesuai",label:"Berpotensi",ic:"eco"},
+  var PARAMS=[{k:"sesuai",label:"Potensi",ic:"eco"},
     {k:"S1",label:"Sangat sesuai (S1)",ic:"verified"},
     {k:"S2",label:"Cukup sesuai (S2)",ic:"task_alt"},
     {k:"S3",label:"Marginal (S3)",ic:"adjust"},
@@ -7858,7 +7864,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   function countKom(p){ var n=0; for(var i=0;i<7;i++){ var v=p[KKCOLS[i]]; if(v==="S1"||v==="S2"||v==="S3") n++; } return n; }
   function colorOf(p){
     if(KPARAM==="sesuai"){var a=p.ANALISIS_KOMODITAS; return (!a||a==="Tidak Sesuai")?"#d79a3c":"#2e7d32";}
-    if(KPARAM==="fungsi"){return FUNGSI[p.FUNGSIKWS]||"#c13ad6";}
+    if(KPARAM==="fungsi"){var fv=p.FUNGSIKWS; if(fv===FUNGSI_APL||fv===FUNGSI_LAUT) return "rgba(0,0,0,0)"; return FUNGSI[fv]||"#e000d0";}
     if(KPARAM==="kombinasi"){return KOMBICOL[countKom(p)];}
     // S1/S2/S3: warnai per komoditas pertama (urutan prioritas) yang kelasnya == KPARAM
     for(var i=0;i<KOMORDER.length;i++){ if(KOMON[KOMORDER[i]] && p[KOMKOL[KOMORDER[i]]]===KPARAM) return KOMCOL[KOMORDER[i]]; }
@@ -7866,7 +7872,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   }
   function txtOn(hex){var c=hex.replace("#",""),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);return (0.299*r+0.587*g+0.114*b)>150?"#074173":"#ffffff";}
   function classesFor(){
-    if(KPARAM==="sesuai")return [["#2e7d32","Berpotensi"],["#d79a3c","Tidak sesuai"]];
+    if(KPARAM==="sesuai")return [["#2e7d32","Potensi"],["#d79a3c","Tidak sesuai"]];
     if(KPARAM==="fungsi")return FUNGSI_LEGEND;
     if(KPARAM==="kombinasi"){var a=[];for(var q=1;q<=7;q++)a.push([KOMBICOL[q],String(q)]);return a;}
     return KOMORDER.map(function(c){return [KOMCOL[c],c];});
@@ -7880,7 +7886,10 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     if(!cells) return;
     var html = classesFor().map(function(c){
       var off=isKom && !KOMON[c[1]];
-      return '<div class="legend-cell'+(isKom?" kom-toggle":"")+'" data-kom="'+(isKom?c[1]:"")+'" data-col="'+c[0]+'" title="'+(isKom?"klik hidup/mati":"")+'" style="width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#074173":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"")+'">'+c[1]+'</div>';
+      var style = c[2]
+        ? 'width:auto;min-width:0;background:transparent;border:2px solid '+c[0]+';box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;padding:6px 12px;font-size:11.5px;font-weight:600;white-space:nowrap;'
+        : 'width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#074173":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"");
+      return '<div class="legend-cell'+(isKom?" kom-toggle":"")+'" data-kom="'+(isKom?c[1]:"")+'" data-col="'+c[0]+'" title="'+(isKom?"klik hidup/mati":"")+'" style="'+style+'">'+c[1]+'</div>';
     }).join("");
     if(isKom) html += '<div class="leg-hint" style="display:flex;align-items:center;gap:5px;padding:7px 13px;color:rgba(255,255,255,.82);font-size:10px;font-weight:500;font-style:italic;white-space:nowrap;border-left:var(--bw) solid rgba(255,255,255,.28);text-shadow:0 1px 3px rgba(0,0,0,.7);background:rgba(7,65,115,.35)"><span class="material-symbols-outlined" style="font-size:15px">ads_click</span>klik untuk pilih komoditas</div>';
     cells.innerHTML = html;
@@ -7900,7 +7909,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
   var pmLayer=protomapsL.leafletLayer({
     url:"pangan.pmtiles", maxDataZoom:9, pane:"panganPane",
     paintRules:[{dataLayer:"PANGAN_KOMBINASI_KOMODITAS",
-      symbolizer:new protomapsL.PolygonSymbolizer({per_feature:true,opacity:0.88,fill:function(z,f){return colorOf(f.props);}})}],
+      symbolizer:new protomapsL.PolygonSymbolizer({per_feature:true,opacity:0.88,fill:function(z,f){return colorOf(f.props);},stroke:function(z,f){return strokeOf(f.props);},width:function(z,f){return strokeW(f.props);}})}],
     labelRules:[]
   });
   /* Batas administrasi (GADM): Negara/Provinsi/Kabupaten/Kecamatan — garis per tingkat (ala Esri),
@@ -8002,7 +8011,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
       var oi=KOMORDER.map(function(nm){return KN.indexOf(nm);}).filter(function(x){return x>=0;}); // urutan tampilan komoditas
       var kpi='<div class="slot s-kpi"><div class="kpis">'
         +'<div class="kp"><div class="kp-v">'+fmt(m.t)+'</div><div class="kp-l">Luas ha</div></div>'
-        +'<div class="kp"><div class="kp-v">'+m.bp+'%</div><div class="kp-l">Berpotensi</div></div>'
+        +'<div class="kp"><div class="kp-v">'+m.bp+'%</div><div class="kp-l">Potensi</div></div>'
         +'<div class="kp"><div class="kp-v">'+m.ns1+'</div><div class="kp-l">Komoditas S1</div></div>'
         +'<div class="kp"><div class="kp-v">'+(m.unggul>=0?KN[m.unggul]:"-")+'</div><div class="kp-l">Unggulan</div></div></div></div>';
       var clsN=["S1","S2","S3","Tidak"];
