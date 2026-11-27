@@ -7841,7 +7841,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     "Taman Buru":"#e000d0","Suaka Margastwa":"#e000d0","Hutan (Kawasan) Suaka Alam/Wisata":"#e000d0","Cagar Alam (Perairan)":"#c13ad6"};
   var FUNGSI_LAUT="Cagar Alam (Perairan)", FUNGSI_APL="Areal Penggunaan Lain";
   // [warna, label, outline?] — Konservasi Laut (garis ungu) & APL (garis hitam) fill-nya kosong
-  var FUNGSI_LEGEND=[["#e000d0","Kawasan Konservasi",0],["#c13ad6","Kawasan Konservasi Laut",1],["#0a8a1e","Hutan Lindung",0],
+  var FUNGSI_LEGEND=[["#e000d0","Kawasan Konservasi",0],["#c13ad6","Kawasan Konservasi Laut",3],["#0a8a1e","Hutan Lindung",0],
     ["#ffe100","Hutan Produksi Tetap",0],["#9be84f","Hutan Produksi Terbatas",0],["#ffb3d1","HP dapat Dikonversi",0],
     ["#ffffff","Area Penggunaan Lain",1],["#1dd3e0","Tubuh Air",0]];
   function fungsiShort(s){return (s||"").replace("Hutan Produksi yang dapat di Konversi","HP Dikonversi").replace("Hutan Produksi Terbatas","HP Terbatas").replace("Hutan Produksi Tetap","HP Tetap").replace("Areal Penggunaan Lain","Penggunaan Lain").replace("Cagar Alam (Perairan)","Konservasi Laut");}
@@ -7887,7 +7887,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     var html = classesFor().map(function(c){
       var off=isKom && !KOMON[c[1]];
       var style = c[2]
-        ? 'width:auto;min-width:0;background:transparent;border:1px solid '+hexRgba(c[0],.6)+';color:#fff;padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'
+        ? 'width:auto;min-width:0;background:transparent;border:'+c[2]+'px solid '+(c[2]>=2?c[0]:hexRgba(c[0],.6))+';color:#fff;padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'
         : 'width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#074173":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"");
       return '<div class="legend-cell'+(isKom?" kom-toggle":"")+'" data-kom="'+(isKom?c[1]:"")+'" data-col="'+c[0]+'" title="'+(isKom?"klik hidup/mati":"")+'" style="'+style+'">'+c[1]+'</div>';
     }).join("");
