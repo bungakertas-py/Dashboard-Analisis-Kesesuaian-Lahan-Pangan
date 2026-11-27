@@ -7845,8 +7845,8 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     ["#ffe100","Hutan Produksi Tetap",0],["#9be84f","Hutan Produksi Terbatas",0],["#ffb3d1","HP dapat Dikonversi",0],
     ["#ffffff","Area Penggunaan Lain",1],["#1dd3e0","Tubuh Air",0]];
   function fungsiShort(s){return (s||"").replace("Hutan Produksi yang dapat di Konversi","HP Dikonversi").replace("Hutan Produksi Terbatas","HP Terbatas").replace("Hutan Produksi Tetap","HP Tetap").replace("Areal Penggunaan Lain","Penggunaan Lain").replace("Cagar Alam (Perairan)","Konservasi Laut");}
-  function strokeOf(p){ if(KPARAM!=="fungsi") return "rgba(0,0,0,0)"; var v=p.FUNGSIKWS; if(v===FUNGSI_APL) return "#ffffff"; if(v===FUNGSI_LAUT) return "#c13ad6"; return "rgba(0,0,0,0)"; }
-  function strokeW(p){ if(KPARAM!=="fungsi") return 0; var v=p.FUNGSIKWS; return (v===FUNGSI_APL||v===FUNGSI_LAUT)?1.5:0; }
+  function strokeOf(p){ if(KPARAM!=="fungsi") return "rgba(0,0,0,0)"; if(p.FUNGSIKWS===FUNGSI_LAUT) return "#c13ad6"; return "rgba(0,0,0,0)"; } // APL: tanpa garis (hollow)
+  function strokeW(p){ if(KPARAM!=="fungsi") return 0; return p.FUNGSIKWS===FUNGSI_LAUT?1.5:0; }
   var NEUTRAL="#b9bfc4";
   var KOMCOL={"Kopi Robusta":"#fc3a52","Kopi Arabika":"#ff5b8a",Kakao:"#f58a2b",Tebu:"#ffc013","Ubi Kayu":"#b9ec5e",Lada:"#3f9e52",Vanili:"#15cde0"};
   var KOMORDER=["Kopi Robusta","Kopi Arabika","Kakao","Tebu","Ubi Kayu","Lada","Vanili"];
