@@ -2526,13 +2526,13 @@ function exportSkewTPng() {
 function skewtLegend() {
   const line = (c, dash) => `<svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${c}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ""}/></svg>`;
   const box = (fill) => `<svg width="24" height="10" viewBox="0 0 24 10"><rect x="1" y="1" width="22" height="8" fill="${fill}" stroke="#8FA0B3" stroke-width="0.5"/></svg>`;
-  const barbSw = `<svg width="24" height="12" viewBox="0 0 24 12"><line x1="2" y1="6" x2="19" y2="6" stroke="#074173" stroke-width="1.2"/><line x1="19" y1="6" x2="23" y2="1" stroke="#074173" stroke-width="1.2"/><line x1="15" y1="6" x2="19" y2="1" stroke="#074173" stroke-width="1.2"/></svg>`;
+  const barbSw = `<svg width="24" height="12" viewBox="0 0 24 12"><line x1="2" y1="6" x2="19" y2="6" stroke="#0b4a50" stroke-width="1.2"/><line x1="19" y1="6" x2="23" y2="1" stroke="#0b4a50" stroke-width="1.2"/><line x1="15" y1="6" x2="19" y2="1" stroke="#0b4a50" stroke-width="1.2"/></svg>`;
   const it = (sw, label) => `<div class="skt-lg">${sw}<span>${label}</span></div>`;
   return `<div class="skt-legend">` +
     it(line("#e42320"), "Suhu (T)") +
     it(line("#1f8a4c"), "Titik embun (Td)") +
     it(line("#0b63b8", "3 2"), "Wetbulb (Tw)") +
-    it(line("#074173", "4 3"), "Jalur parcel") +
+    it(line("#0b4a50", "4 3"), "Jalur parcel") +
     it(barbSw, "Angin (barbs)") +
     it(line("#0029d7", "5 3"), "LCL · dasar awan") +
     it(line("#d97706", "5 3"), "LFC · mulai konveksi") +
@@ -5393,9 +5393,9 @@ const IKON_SONDE = `<svg viewBox="0 0 28 28" width="32" height="32" aria-hidden=
     <path d="M1.9 14h24.2"/><ellipse cx="14" cy="14" rx="5.6" ry="12.4"/>
   </g>
   <path d="M14 5.6c2.3 0 4.1 1.8 4.1 4.1 0 2.1-1.6 3.7-2.7 4.5h-2.8C11.5 13.4 9.9 11.8 9.9 9.7 9.9 7.4 11.7 5.6 14 5.6z"
-        fill="#F2F7FB" stroke="#074173" stroke-width="1" stroke-linejoin="round"/>
-  <path d="M13.3 14.4 14 17.2M14.7 14.4 14 17.2" stroke="#074173" stroke-width=".9"/>
-  <circle cx="14" cy="18.3" r="1.7" fill="#C5FF95" stroke="#074173" stroke-width=".9"/>
+        fill="#F2F7FB" stroke="#0b4a50" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M13.3 14.4 14 17.2M14.7 14.4 14 17.2" stroke="#0b4a50" stroke-width=".9"/>
+  <circle cx="14" cy="18.3" r="1.7" fill="#C5FF95" stroke="#0b4a50" stroke-width=".9"/>
 </svg>`;
 function toggleSonde() {
   sondeOn = !sondeOn;
@@ -6344,7 +6344,7 @@ function gambarHovmoller() {
   }
 
   const gaya = getComputedStyle(document.documentElement);
-  const tinta = gaya.getPropertyValue("--ink").trim() || "#074173";
+  const tinta = gaya.getPropertyValue("--ink").trim() || "#0b4a50";
 
   /* GARIS KONTUR DI ATAS BIDANG WARNA. Batasnya sama persis dengan batas pita
      warnanya, jadi garis selalu jatuh di pergantian warna dan keduanya tidak
@@ -7870,7 +7870,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
     for(var i=0;i<KOMORDER.length;i++){ if(KOMON[KOMORDER[i]] && p[KOMKOL[KOMORDER[i]]]===KPARAM) return KOMCOL[KOMORDER[i]]; }
     return "rgba(0,0,0,0)";  // tak cocok / semua dimatikan → transparan, basemap tampak
   }
-  function txtOn(hex){var c=hex.replace("#",""),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);return (0.299*r+0.587*g+0.114*b)>150?"#074173":"#ffffff";}
+  function txtOn(hex){var c=hex.replace("#",""),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);return (0.299*r+0.587*g+0.114*b)>150?"#0b4a50":"#ffffff";}
   function classesFor(){
     if(KPARAM==="sesuai")return [["#2e7d32","Potensi"],["#d79a3c","Tidak sesuai"]];
     if(KPARAM==="fungsi")return FUNGSI_LEGEND;
@@ -7888,7 +7888,7 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
       var off=isKom && !KOMON[c[1]];
       var style = c[2]
         ? 'width:auto;min-width:0;background:transparent;border:'+c[2]+'px solid '+(c[2]>=2?c[0]:hexRgba(c[0],.6))+';color:#fff;padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'
-        : 'width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#074173":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"");
+        : 'width:auto;min-width:0;border-bottom:3px solid '+c[0]+';background:'+(off?hexRgba(c[0],0):c[0])+';color:'+(off?"#0b4a50":txtOn(c[0]))+';padding:8px 14px;font-size:11.5px;font-weight:600;white-space:nowrap;'+(isKom?"cursor:pointer;":"");
       return '<div class="legend-cell'+(isKom?" kom-toggle":"")+'" data-kom="'+(isKom?c[1]:"")+'" data-col="'+c[0]+'" title="'+(isKom?"klik hidup/mati":"")+'" style="'+style+'">'+c[1]+'</div>';
     }).join("");
     if(isKom) html += '<div class="leg-hint" style="display:flex;align-items:center;gap:5px;padding:7px 13px;color:rgba(255,255,255,.82);font-size:10px;font-weight:500;font-style:italic;white-space:nowrap;border-left:var(--bw) solid rgba(255,255,255,.28);text-shadow:0 1px 3px rgba(0,0,0,.7);background:rgba(7,65,115,.35)"><span class="material-symbols-outlined" style="font-size:15px">ads_click</span>klik untuk pilih komoditas</div>';
@@ -7899,9 +7899,9 @@ function tutupAusmi() { $("ausmi-overlay")?.classList.remove("show"); }
         var k=el.getAttribute("data-kom"), col=el.getAttribute("data-col");
         KOMON[k]=!KOMON[k]; var off=!KOMON[k];
         if(window.gsap){
-          gsap.to(el,{duration:.42,ease:"power3.out",backgroundColor:off?hexRgba(col,0):col,color:off?"#074173":txtOn(col)});
+          gsap.to(el,{duration:.42,ease:"power3.out",backgroundColor:off?hexRgba(col,0):col,color:off?"#0b4a50":txtOn(col)});
           gsap.fromTo(el,{scale:.92},{scale:1,duration:.4,ease:"back.out(2)"});
-        } else { el.style.background=off?hexRgba(col,0):col; el.style.color=off?"#074173":txtOn(col); }
+        } else { el.style.background=off?hexRgba(col,0):col; el.style.color=off?"#0b4a50":txtOn(col); }
         if(pmLayer.rerenderTiles) pmLayer.rerenderTiles(); else pmLayer.redraw();
       };
     });

@@ -26,7 +26,7 @@
                           berhuruf tinta (9,00).
      Dua yang terakhir TIDAK BOLEH jadi teks di atas putih, angkanya 1,47 dan
      1,16, itu tidak terbaca sama sekali. */
-  --ink: #074173;
+  --ink: #0b4a50;
   --paper: #ffffff;
   --surface: #ffffff;
   /* Bidang bertingkat berhawa aqua sekarang, bukan teal. Terangnya sengaja
@@ -42,11 +42,11 @@
      Aturan pakainya di blok AKSEN di ekor berkas. Dia dipakai dua arah,
      sebagai TEKS di atas putih (4,82) dan sebagai BIDANG berhuruf putih
      (4,82). Dua duanya lolos, jadi tidak ada yang perlu dikecualikan. */
-  --aksen: #1679AB;
-  --aksen-tua: #115F86;
+  --aksen: #0f9aa4;
+  --aksen-tua: #0c7a82;
   --aksen-teks: #ffffff;
 
-  --primary: #1679AB;
+  --primary: #0f9aa4;
   --on-primary: #ffffff;
 
   /* ---- BIDANG TERPILIH, ini yang paling berubah wajahnya ----
@@ -66,8 +66,8 @@
      lime cuma 1,16, hilang sama sekali.
      Untuk penanda FOKUS papan ketik jangan pakai --lime, dia cuma 1,16 di
      atas putih dan garisnya hilang. Pakai --aksen. */
-  --lime: #C5FF95;
-  --on-lime: #074173;
+  --lime: #4fe3d1;
+  --on-lime: #053a3e;
 
   /* Aqua. Sesudah bidang terpilih pindah ke lime, tugasnya tinggal jadi
      dasar. Tangga --surface di atas itu aqua yang dipucatkan, dan yang di
@@ -75,13 +75,13 @@
   --sorot: #5DEBD7;
   --sorot-tipis: rgba(93, 235, 215, .22);
 
-  --variant: rgba(7, 65, 115, .5);
+  --variant: rgba(11, 74, 80, .5);
 
   /* Tangga transparansi, sama persis dengan landing. */
-  --ink-70: rgba(7, 65, 115, .7);
-  --ink-50: rgba(7, 65, 115, .5);
-  --ink-20: rgba(7, 65, 115, .2);
-  --ink-5:  rgba(7, 65, 115, .05);
+  --ink-70: rgba(11, 74, 80, .7);
+  --ink-50: rgba(11, 74, 80, .5);
+  --ink-20: rgba(11, 74, 80, .2);
+  --ink-5:  rgba(11, 74, 80, .05);
 
   /* Garis 3px jadi garis rambut, dan bayangan keras jadi TIDAK ADA.
      Dua ini yang paling banyak mengubah wajah, sebab hampir tiap perabot di
@@ -4592,7 +4592,7 @@ body { font-weight: 200; }
   color:rgba(255,255,255,.72);font:600 12px/1 inherit;letter-spacing:.3px;
   padding:9px 18px;border-radius:999px;transition:color .2s,background .25s;white-space:nowrap}
 #lvl-toggle button:hover{color:#fff}
-#lvl-toggle button.active{background:#fff;color:#0d2a43;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+#lvl-toggle button.active{background:#fff;color:#0b4a50;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 
 /* ====== Sidebar insight: 2/3 kanan, frosted blur, shapeless ====== */
 #insight{position:absolute;top:0;right:0;bottom:0;width:66vw;z-index:580;
@@ -4656,3 +4656,4 @@ body { font-weight: 200; }
 
 /* sembunyikan sisa modal atmosight (Tim Envirocircle dll) */
 .about-overlay{display:none!important}
+
